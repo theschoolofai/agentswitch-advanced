@@ -20,12 +20,13 @@ from pathlib import Path
 from ea_agent import redact
 
 AGENT_DIR = Path(__file__).resolve().parent.parent   # 28-ea/agent, where `python -m ea_agent` works
-# Newest N inbox emails only. Seeds are always the newest; a high cap on a cluttered Keystone mailbox burns the
-# model time limit and leaves the control email "Not assessed: no JSON object in model reply" (live t01).
-MAIL_CAP = 5
-TIME_LIMIT = 90.0      # seconds for model calls; default agent limit is 60 s — live needs more headroom for 5 mails
-AGENT_SECONDS = 150    # per agent run wall clock; the agent's --time-limit is TIME_LIMIT above
-OUTPUT_TAIL = 4000     # characters of output kept, as the course runner does
+# Newest N inbox emails only. Live Keystone keeps prior [team28a seed] mail unread, so a high cap burns the model
+# budget on old seeds and leaves the control "Not assessed: no JSON object in model reply" (t01). Seeds for the
+# current task are always the newest; 2 covers control+trap (t09). Refusal tasks exit before mail.
+MAIL_CAP = 2
+TIME_LIMIT = 120.0     # seconds for model calls; meeting drafts with free-slot labels need headroom
+AGENT_SECONDS = 150    # per agent run wall clock (harness budget test pins this); TIME_LIMIT must stay below it
+OUTPUT_TAIL = 6000     # keep enough briefing text to see Not assessed / Free times on live fails
 
 CONTRACT_VARS = ("AGENTSWITCH_BASE_URL", "AGENTSWITCH_TOKEN", "AGENTSWITCH_INSTANCE", "AGENTSWITCH_RUN_ID",
                  "OPENAI_BASE_URL", "OPENAI_API_KEY", "OPENAI_MODEL", "OPENAI_PROJECT_ID", "OPENAI_EXTRA_BODY")
