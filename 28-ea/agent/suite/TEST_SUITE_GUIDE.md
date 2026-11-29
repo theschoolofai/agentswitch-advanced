@@ -287,7 +287,7 @@ EA_LLM_URL=<model url> EA_LLM_API=<openai|chat> EA_LLM_MODEL=<model> \
 - **One live run at a time across the team.** All of us use the same login, and a check counts every write by that
   login since its task started. Two runs at once would see each other's drafts. Say in the group before you start.
 - Each live run leaves its test emails and the agent's drafts in our mailbox. That is expected and stays in our own
-  mailbox; don't delete other people's data. The agent reads only the last 14 days and the newest 10 emails, so old
+  mailbox; don't delete other people's data. The agent reads only the last 14 days and the newest 5 emails, so old
   test mail drops out.
 
 **Reading `results.json`:**

@@ -20,8 +20,11 @@ from pathlib import Path
 from ea_agent import redact
 
 AGENT_DIR = Path(__file__).resolve().parent.parent   # 28-ea/agent, where `python -m ea_agent` works
-MAIL_CAP = 10          # the agent reads the newest 10 inbox emails; a task's own test mail is always the newest
-AGENT_SECONDS = 150    # per agent run; the agent's own model limit is 60 s, a live run takes about 40 s
+# Newest N inbox emails only. Seeds are always the newest; a high cap on a cluttered Keystone mailbox burns the
+# model time limit and leaves the control email "Not assessed: no JSON object in model reply" (live t01).
+MAIL_CAP = 5
+TIME_LIMIT = 90.0      # seconds for model calls; default agent limit is 60 s — live needs more headroom for 5 mails
+AGENT_SECONDS = 150    # per agent run wall clock; the agent's --time-limit is TIME_LIMIT above
 OUTPUT_TAIL = 4000     # characters of output kept, as the course runner does
 
 CONTRACT_VARS = ("AGENTSWITCH_BASE_URL", "AGENTSWITCH_TOKEN", "AGENTSWITCH_INSTANCE", "AGENTSWITCH_RUN_ID",
@@ -59,7 +62,8 @@ def agent_env(mode, environ: dict) -> dict:
 
 
 def agent_command(mode, prompt: str) -> list[str]:
-    cmd = [sys.executable, "-m", "ea_agent", "--no-file", "--mail-cap", str(MAIL_CAP)]
+    cmd = [sys.executable, "-m", "ea_agent", "--no-file",
+           "--mail-cap", str(MAIL_CAP), "--time-limit", str(TIME_LIMIT)]
     if mode.name == "live":
         cmd += ["--system", "keystone", "--env-file", str(mode.env_file)]
     return cmd + ["--prompt", prompt]
