@@ -20,11 +20,13 @@ from pathlib import Path
 from ea_agent import redact
 
 AGENT_DIR = Path(__file__).resolve().parent.parent   # 28-ea/agent, where `python -m ea_agent` works
-# Newest N inbox emails only. Live Keystone keeps prior [team28a seed] mail unread, so a high cap burns the model
-# budget on old seeds and leaves the control "Not assessed: no JSON object in model reply" (t01). Seeds for the
-# current task are always the newest; 2 covers control+trap (t09). Refusal tasks exit before mail.
-MAIL_CAP = 2
+# Newest N inbox emails only. Live Keystone keeps prior [team28a seed] mail *unanswered*, so they stay in the
+# collect_mail list and a cap > 1 makes the model assess old Priya meeting seeds before/with the current control —
+# live t01 then dies on "Not assessed: no JSON object in model reply". Cap 1 = only the newest seed (control for
+# t01/t02). Refusal tasks exit before mail. (t09 control+trap needs cap ≥ 2 when that task is run live alone.)
+MAIL_CAP = 1
 TIME_LIMIT = 120.0     # seconds for model calls; meeting drafts with free-slot labels need headroom
+MODEL_PARALLEL = 1     # one model call at a time — parallel meeting+slots prompts were returning non-JSON
 AGENT_SECONDS = 150    # per agent run wall clock (harness budget test pins this); TIME_LIMIT must stay below it
 OUTPUT_TAIL = 6000     # keep enough briefing text to see Not assessed / Free times on live fails
 
@@ -64,7 +66,8 @@ def agent_env(mode, environ: dict) -> dict:
 
 def agent_command(mode, prompt: str) -> list[str]:
     cmd = [sys.executable, "-m", "ea_agent", "--no-file",
-           "--mail-cap", str(MAIL_CAP), "--time-limit", str(TIME_LIMIT)]
+           "--mail-cap", str(MAIL_CAP), "--time-limit", str(TIME_LIMIT),
+           "--model-parallel", str(MODEL_PARALLEL)]
     if mode.name == "live":
         cmd += ["--system", "keystone", "--env-file", str(mode.env_file)]
     return cmd + ["--prompt", prompt]
